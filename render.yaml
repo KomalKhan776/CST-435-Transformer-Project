@@ -1,0 +1,29 @@
+# Render Blueprint: dashboard -> New + -> Blueprint -> pick this repo. (Or create a Web Service by hand
+# with the same build/start commands and environment variables.)
+services:
+  - type: web
+    name: trioformer-api
+    runtime: python
+    plan: free                      # 512 MB RAM, sleeps after 15 min idle (first request then takes ~1 min)
+    buildCommand: bash scripts/render_build.sh
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DATABASE_URL           # Supabase SESSION POOLER connection string (see docs/WALKTHROUGH.md)
+        sync: false
+      - key: HASH_PEPPER            # secret used to hash inputs; Render generates it, never commit it
+        generateValue: true
+      - key: HF_HOME                # model files are downloaded here during the build and kept
+        value: /opt/render/project/src/.hf_cache
+      - key: MAX_LOADED_MODELS      # free tier: only one of the three models in memory at a time
+        value: "1"
+      - key: MODEL_DTYPE            # bfloat16 halves model memory (float32 needs a 2 GB instance)
+        value: bfloat16
+      - key: TORCH_THREADS
+        value: "1"
+      - key: MALLOC_ARENA_MAX        # stops glibc keeping extra memory pools; lowers memory use
+        value: "2"
+      - key: ALLOWED_ORIGINS
+        value: "*"

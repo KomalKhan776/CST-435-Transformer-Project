@@ -1,0 +1,5 @@
+# Everything for local work: the service, tests and the benchmark plot.
+-r requirements.txt
+pytest>=8
+httpx>=0.27
+matplotlib>=3.9

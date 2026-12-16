@@ -1,0 +1,10 @@
+# What the Render service needs (and what run_local.bat installs).
+# On Render, scripts/render_build.sh first installs the CPU-only torch build (much smaller).
+fastapi==0.168.0
+uvicorn==0.56.0
+torch==2.15.0
+transformers==4.46.3          # 4.46: imports ~140 MB lighter than 5.x, which matters at 512 MB
+sentencepiece==0.2.3
+psycopg[binary]==3.3.10
+psutil>=6
+numpy>=2
