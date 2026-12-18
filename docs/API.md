@@ -1,4 +1,4 @@
-# TrioFormer API contract (for Product 5B "TrioDeck")
+# TrioFormer API for Product 5B
 
 Base URL: your Render service, e.g. `https://trioformer-api.onrender.com`. Interactive docs: `<base>/docs`.
 All request and response bodies are JSON. This contract is versioned by `GET /version` (`version` = 1.0.0); fields
