@@ -1,0 +1,83 @@
+# TrioDeck (Product 5B): the customer-facing tier for TrioFormer
+
+> **Start with `docs/5B/WALKTHROUGH.md`.** **How to use this file:** copy everything below the line into your fork's `README.md` (under the team's 5A
+> content), then replace every `<...>` placeholder. Delete this note.
+
+---
+
+## TrioDeck: Streamlit interface (individual, Product 5B)
+
+| Deliverable | Link / value |
+|---|---|
+| 1. GitHub (my fork or branch) | `<https://github.com/YOU/REPO>` (branch `<main or triodeck>`) |
+| 2. Deployed Streamlit Cloud app | `<https://YOUR-APP.streamlit.app>` |
+| 3. Team Render service this interface targets | `<https://TEAM-SERVICE.onrender.com>` |
+| 4. Supabase project reference | `<project ref, e.g. abcdefghijklmnop>` |
+| 5. Deployment Reflection | [below](#deployment-reflection) |
+
+**Team repository targeted:** `<https://github.com/TEAM/REPO>` (Product 5A TrioFormer).
+**Deployed Render service targeted:** `<https://TEAM-SERVICE.onrender.com>`. The deployed Streamlit app was
+verified against this deployed Render service on `<date>`, not against a local server.
+
+### What it does
+One browser link for the L&D team. Seven tabs, each with a "When to use this archetype" panel:
+
+| Tab | Endpoint / source |
+|---|---|
+| Concepts | static: LaTeX derivation of multi-head attention; sinusoidal vs learned vs rotary positional encodings |
+| My Encoder Block | `POST /encoder_attention`, heatmap of the team's hand-written block, positional-encoding toggle |
+| BERT — Fill Mask | `POST /bert_fillmask` |
+| GPT-2 — Continue Text | `POST /gpt2_continue` |
+| T5 — Summarize | `POST /t5_summarize` |
+| Compare | all three on one input, called one after another; server-side `latency_ms` and end-to-end wait shown and labelled separately |
+| Latency History | anon-key `GET` of the Supabase `benchmarks` materialized view; median latency per model over time (cross-check via `GET /benchmarks`) |
+
+The sidebar calls `GET /healthz` and `GET /version`, so every endpoint the team built is exercised.
+
+### Layout
+```
+ui/
+  app.py                     Streamlit app (entry point on Streamlit Cloud: ui/app.py)
+  triodeck/api_client.py     HTTPS client for FastAPI; measures end-to-end time, never invents results
+  triodeck/benchmarks.py     read-only GET of the Supabase view through its REST API
+  triodeck/config.py         reads st.secrets; refuses a service-role / secret key
+  requirements.txt           streamlit, requests, pandas, altair (no torch, no DB driver)
+  .streamlit/secrets.toml.example
+  run_local.bat, run_tests.bat
+tests_ui/                    pytest: config safety, failure handling, boundary checks
+```
+
+### Secrets
+The FastAPI base URL and the Supabase anon key are read from `st.secrets`: `ui/.streamlit/secrets.toml` locally
+(git-ignored by `ui/.gitignore`) and the Streamlit Cloud secrets manager when deployed. No key is committed.
+`config.py` stops the app if the key it is given is a `service_role` JWT or an `sb_secret_` key, or if a
+`SUPABASE_SERVICE_ROLE_KEY` entry is present, so the service-role key cannot appear in this tier.
+
+### Two latencies, labelled separately
+* **Server-side `latency_ms`**: model inference time measured by FastAPI and logged to Supabase (excludes model load).
+* **End-to-end wait**: measured by the app from sending the HTTPS request to receiving the reply. It adds network
+  transit, TLS, Render's proxy, queueing and JSON serialisation. The gap is shown as its own number.
+  Note: Streamlit makes the call from its server, so this is the wait the user experiences for the model result,
+  excluding the small browser-to-Streamlit hop.
+
+### Failing honestly
+Timeouts (120 s read, for Render cold starts), connection errors and HTTP 4xx/5xx are shown as warnings or errors
+with what to do next. A failed call clears that tab's previous result, and the app never shows a stand-in, sample
+or cached model output. Each live result is stamped with the time it was requested. The benchmarks view is
+re-read at most every 60 s and the read time is shown; "Refresh now" re-reads immediately.
+
+### Boundary verification
+* **No model code:** `ui/` imports no `torch`, `transformers` or other ML library, and `ui/requirements.txt`
+  installs none. Every inference is an HTTPS call to the Render service.
+* **No SQL writes:** `ui/` contains no database driver and no Supabase client library. Its only Supabase call is
+  an HTTP `GET` of `/rest/v1/benchmarks` with the anon key, which has `SELECT` on that view only. Every write to
+  `inputs` and `inferences` happens server-side in FastAPI with the service-role key held on Render.
+* These rules are enforced by `tests_ui/test_boundary.py` (run `ui/run_tests.bat`), and I confirmed them on the
+  deployed app on `<date>`.
+
+### Run it locally (Windows)
+Double-click `ui/run_local.bat`. The first run installs packages and creates `ui/.streamlit/secrets.toml` for you
+to fill in. Tests: double-click `ui/run_tests.bat`.
+
+### Deployment Reflection
+`<paste your own 200-300 word reflection here; docs/5B/REFLECTION_DRAFT.md is a starting point to rewrite>`
