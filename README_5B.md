@@ -7,14 +7,11 @@
 | Deliverable | Link / value |
 |---|---|
 | 1. GitHub (my fork or branch) | https://github.com/KomalKhan776/CST-435-Transformer-Project (branch `main`, folder `ui/`) |
-| 2. Deployed Streamlit Cloud app | https://xvjdscwbmksbf2ns9hvidp.streamlit.app |
-| 3. Team Render service this interface targets | https://trioformer-api-l0rn.onrender.com |
+| 2. Streamlit Cloud app | https://xvjdscwbmksbf2ns9hvidp.streamlit.app |
+| 3. Render service | https://trioformer-api-l0rn.onrender.com |
 | 4. Supabase project reference | `hlbddtxvhwfmnddymeus` |
-| 5. Deployment Reflection | [below](#deployment-reflection) |
+| 5. Reflection | [below](#deployment-reflection) |
 
-**Team repository targeted:** https://github.com/KomalKhan776/CST-435-Transformer-Project (Product 5A TrioFormer).
-**Deployed Render service targeted:** https://trioformer-api-l0rn.onrender.com. The deployed Streamlit app was
-verified against this deployed Render service on 2026-12-18, not against a local server.
 
 ### What it does
 One browser link for the L&D team. Seven tabs, each with a "When to use this archetype" panel:
