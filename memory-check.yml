@@ -1,0 +1,45 @@
+# Answers "will it fit on Render's free tier?" before you deploy, with the REAL models.
+# Runs the API in a Docker container limited to 512 MB of memory (no swap) and 0.1 CPU, like Render Free,
+# then calls BERT -> GPT-2 -> T5 five times (every call switches model, the worst case).
+# Start it by hand: GitHub -> Actions -> "Memory check (512 MB, 0.1 CPU)" -> Run workflow.
+# This is a simulation on GitHub's machines, not a measurement of Render itself; say so if you quote it.
+name: Memory check (512 MB, 0.1 CPU)
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: "How many BERT -> GPT-2 -> T5 rounds"
+        default: "5"
+
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build exactly as Render does (no limits while installing)
+        run: |
+          docker run --rm -v "$PWD":/app -w /app -e HF_HOME=/app/.hf_cache python:3.12-slim \
+            bash -c "python -m venv .venv && . .venv/bin/activate && bash scripts/render_build.sh"
+      - name: Start the API with 512 MB and 0.1 CPU (Render free tier settings from render.yaml)
+        run: |
+          docker run -d --name api --memory=512m --memory-swap=512m --cpus=0.1 -p 8000:8000 \
+            -v "$PWD":/app -w /app -e HF_HOME=/app/.hf_cache -e MAX_LOADED_MODELS=1 -e MODEL_DTYPE=bfloat16 \
+            -e TORCH_THREADS=1 -e MALLOC_ARENA_MAX=2 python:3.12-slim \
+            .venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8000
+          for i in $(seq 1 120); do curl -sf localhost:8000/healthz && break; sleep 5; done
+      - name: Switch models repeatedly and record memory
+        run: |
+          python3 scripts/memory_check.py http://localhost:8000 --rounds ${{ inputs.rounds }} | tee result.md
+      - name: Report the container's peak memory and whether it was killed
+        if: always()
+        run: |
+          {
+            echo "## Memory check (simulated Render Free: 512 MB, 0.1 CPU)"
+            cat result.md 2>/dev/null
+            echo
+            echo "- Container peak memory (cgroup memory.peak): $(( $(docker exec api cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo 0) / 1048576 )) MB"
+            echo "- Killed for running out of memory: $(docker inspect -f '{{.State.OOMKilled}}' api)"
+            echo "- torch build: $(docker exec api .venv/bin/python -c 'import torch; print(torch.__version__)' 2>/dev/null)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          docker logs api 2>&1 | tail -30
