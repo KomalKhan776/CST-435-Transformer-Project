@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:            # stands in for Supabase: same migration, same queries
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: trioformer
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/trioformer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install (CPU-only torch first, like Render)
+        run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu || true
+          pip install -r requirements-dev.txt
+      - name: Unit tests (encoder block, API contract, logging, Postgres migration)
+        run: pytest -v
+      - name: Benchmark still runs (short)
+        run: python -m scripts.benchmark_encoder --steps 50 --repeats 5
