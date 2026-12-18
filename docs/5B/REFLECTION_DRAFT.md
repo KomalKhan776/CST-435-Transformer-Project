@@ -6,8 +6,10 @@
 
 **Measurement.** On my deployed stack, the first request after the Render service had been idle took about
 [XX] seconds, almost all of it Render starting the container and loading the models; warm requests were far
-faster. While warm, T5 reported a server-side latency_ms of about [XX] ms but the app waited [XX] ms, a gap of
-[XX] ms (BERT: [XX] vs [XX]; GPT-2: [XX] vs [XX]). latency_ms only times the model's forward passes inside
+faster. On a typical Compare run, T5 reported a server-side latency_ms of about 6,002 ms but the app waited
+10,103 ms, a gap of 4,101 ms (BERT: 1,805 vs 6,310; GPT-2: 10,908 vs 14,697). About 2.6 to 3.1 s of each gap was the
+model being loaded, because the free service keeps only one model in memory and Compare switches models every call;
+the remaining 1.2 to 1.6 s is the round trip. latency_ms only times the model's forward passes inside
 FastAPI. The end-to-end wait adds the HTTPS round trip from Streamlit Cloud to Render, TLS, Render's proxy, any
 queueing behind other requests, tokenisation, JSON serialisation and the database logging the service performs
 before it replies.
