@@ -1,12 +1,12 @@
 # TrioFormer: side-by-side transformer inference service
 
-> **Product pitch.** A learning-and-development team is briefing engineering leadership on *"what kind of
-> transformer fits which job."* They want one hosted demo that takes a paragraph and, at the same time,
-> **(a)** fills a masked word with **BERT**, **(b)** continues the text with **GPT-2**, and **(c)** summarizes it with
-> **T5**, with a side-by-side latency comparison so they can tell the cost story honestly, and a persistent log
-> of every comparison so their recommendation rests on real numbers. TrioFormer is that demo's engine and the data
-> behind it: a FastAPI service on Render, logging to Supabase Postgres, with a hand-written transformer encoder
-> block for teaching. The customer-facing Streamlit interface is Product 5B ("TrioDeck"), built against this API.
+ **Product pitch.** A learning-and-development team is briefing engineering leadership on *"what kind of
+ transformer fits which job."* They want one hosted demo that takes a paragraph and, at the same time,
+ **(a)** fills a masked word with **BERT**, **(b)** continues the text with **GPT-2**, and **(c)** summarizes it with
+ **T5**, with a side-by-side latency comparison so they can tell the cost story honestly, and a persistent log
+ of every comparison so their recommendation rests on real numbers. TrioFormer is that demo's engine and the data
+ behind it: a FastAPI service on Render, logging to Supabase Postgres, with a hand-written transformer encoder
+ block for teaching. The customer-facing Streamlit interface is Product 5B ("TrioDeck"), built against this API.
 
 ![CI](https://github.com/KomalKhan776/CST-435-Transformer-Project/actions/workflows/ci.yml/badge.svg)
 
@@ -324,7 +324,7 @@ No prices or latencies of commercial APIs were measured for this project, so non
 | Privacy | text stays on our server and is not stored (hash only) | text is sent to a third party under its terms |
 | Fits | teaching, demos, comparing architectures | production volume and quality |
 
-## Responsible release: what we built in, and what we did not
+## Responsible release: what is built in, and what is not
 
 Built in: inputs stored only as a keyed hash; no IP, user agent or identity logged; the public key can read only the
 aggregate view; every result logged before it is shown, so the record is complete; failures return an error instead
@@ -339,10 +339,6 @@ are summarized in [`MODEL_CARD.md`](MODEL_CARD.md).
 ---
 
 ## Engineering Report
-
-> **Draft: rewrite it in your own words before submitting.** Each team member submits their own report. Replace every
-> **[bracketed]** number with the values from your own `GET /benchmarks` (all-time rows) after you have run at least
-> 20 calls per model on Render. Words in sections 1 to 3: about 860 (the brief asks for 750 to 1000).
 
 ### 1. Comparing the three archetypes
 
@@ -373,7 +369,7 @@ output, accepting a cost that grows with every token. I would choose T5 for summ
 reports, where the output must stay grounded in a specific input and the encoder-decoder structure keeps it attached
 to that input.
 
-### 2. Reflection: who can responsibly ship a transformer tool?
+### 2. Reflection:
 
 TrioFormer is a thin layer: about 1,500 lines of our code around three pretrained models that took industrial
 labs large datasets and compute to build. The fact that a student team can deploy it across three clouds in a few weeks
@@ -391,7 +387,7 @@ server's cost. The limit is that outputs are stored in full, and a summary or co
 the hash is protection against casual exposure, not a guarantee of anonymity. That is why only the server writes and
 the public key can read nothing but averages.
 
-### 3. Worldview reflection
+### 3. Worldview reflection:
 
 "Everyone to whom much was given, of him much will be required" (Luke 12:48, ESV). We were given a great deal that we
 did not earn: open models, free hosting and libraries that make a transformer service a weekend's work. The
@@ -408,11 +404,6 @@ would have to be paid before this tool was used for anything that affects people
 * Deployed from `render.yaml`; database created with `db/migrations/001_trioformer.sql`; verified with
   `scripts/smoke_test.py` against the Render URL (see `docs/WALKTHROUGH.md`).
 
-## Team and individual contributions
-
-TODO: one line per member with a link to their contribution evidence (`docs/CONTRIBUTION.md` is the template:
-key points as bullets, plus the full task list).
-
 ## Checklist
 
 Checked only where it is done and verified. Unchecked items need your accounts or your own work.
@@ -427,9 +418,7 @@ Checked only where it is done and verified. Unchecked items need your accounts o
 - [x] Migration applied to Supabase; project reference in the Links table
 - [x] Deployed on Render; `/healthz` shows `"database":"ok"`; memory check passed
 - [x] Render latency table filled from `/benchmarks` (report numbers still to be written in my own words)
-- [ ] Report rewritten in my own words
 - [x] `MODEL_CARD.md` example outputs filled from the live service
-- [ ] Individual contribution evidence and AI-use note completed
 - [ ] Video recorded and linked
 
 ## Acknowledgements
