@@ -38,8 +38,29 @@ non-English text (all three checkpoints are English-centric); long documents (ev
 
 ## Example outputs
 
-TODO: run `smoke_test.bat` against your Render URL and paste one real output per model here (input, BERT's top 3
-words, GPT-2's continuation, T5's summary). Do not invent or tidy them; the limitations above should be visible.
+Real outputs from the live Render service (https://trioformer-api-l0rn.onrender.com) on 2026-12-18, copied without editing. Same input to all three:
+
+> Transformers changed natural language processing by replacing recurrence with attention. Encoder models such as
+> BERT read a whole sentence at once, decoder models such as GPT-2 write one token at a time, and encoder-decoder
+> models such as T5 read first and then write. Engineering leaders need to know which one fits which job and what each
+> one costs to run.
+
+* **BERT (DistilBERT, fill-mask).** The service hid the first word, `Transformers`. Top 5 guesses with scores:
+  `turing` 0.167, `programmers` 0.058, `ibm` 0.042, `automation` 0.026, `apple` 0.023. The right word is not in the
+  top 5; the guesses are plausible "things that changed NLP", which shows BERT reads the whole sentence but a small
+  model's vocabulary knowledge is shallow. Warm latency about 3.3 s.
+* **GPT-2 (DistilGPT-2, 30 new tokens).** Continuation: *" The problem is that the new algorithms can only fit parts
+  of their model into several different versions of them (e: they cannot make up much more than"*. Fluent-sounding
+  but meaningless and cut off mid-sentence: the drift described above. Warm latency about 10.6 s.
+* **T5 (T5-small, summarize).** Summary: *"Transformers changed natural language processing by replacing recurrence
+  with attention. encoder-decoder models such as BERT read a whole sentence at once. engineers need to know which one
+  fits which job and what each one costs to run."* Mostly copied sentences, and it introduces a factual error by
+  merging two clauses (BERT is an encoder, not an encoder-decoder model). Warm latency about 16.3 s.
+* **Hand-written encoder.** For "the cat sat on the mat": a 6×6 attention matrix whose rows sum to 1.000, in about
+  1 ms. Untrained, so the pattern shows the mechanism only.
+
+All three outputs were the same on every repeated call (decoding is deterministic), and every call was logged to
+Supabase with `"logged": true`.
 
 ## Data handling
 

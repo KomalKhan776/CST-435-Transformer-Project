@@ -8,15 +8,15 @@
 > behind it: a FastAPI service on Render, logging to Supabase Postgres, with a hand-written transformer encoder
 > block for teaching. The customer-facing Streamlit interface is Product 5B ("TrioDeck"), built against this API.
 
-![CI](https://github.com/TODO-your-github-user/trioformer/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/KomalKhan776/CST-435-Transformer-Project/actions/workflows/ci.yml/badge.svg)
 
 ## Links
 
 | What | Link |
 |---|---|
-| GitHub repository | TODO `https://github.com/<you>/trioformer` |
-| Render API (FastAPI) | TODO `https://<service>.onrender.com` (interactive docs at `/docs`) |
-| Supabase project reference | TODO `<project-ref>` |
+| GitHub repository | https://github.com/KomalKhan776/CST-435-Transformer-Project |
+| Render API (FastAPI) | https://trioformer-api-l0rn.onrender.com (interactive docs at [`/docs`](https://trioformer-api-l0rn.onrender.com/docs)) |
+| Supabase project reference | `hlbddtxvhwfmnddymeus` |
 | Product presentation video(s) | TODO (one per team member) |
 | Engineering report(s) | This README, section [Engineering Report](#engineering-report) (TODO: links to each member's report) |
 | Individual contribution evidence | TODO link to `docs/CONTRIBUTION.md` (one per member) |
@@ -72,7 +72,7 @@ pip install -r requirements-dev.txt
 python run_local.py                      # API on :8000, opens /docs
 pytest -v                                # 46 tests offline, plus 4 Postgres tests when TEST_DATABASE_URL is set (CI does)
 python -m scripts.benchmark_encoder      # writes docs/benchmark/loss_curves.png and results.json
-python -m scripts.smoke_test https://<service>.onrender.com
+python -m scripts.smoke_test https://trioformer-api-l0rn.onrender.com
 ```
 
 ## Theory: multi-head attention and positional encoding
@@ -255,15 +255,37 @@ random weights (latency depends on the shapes, not on the weight values). Range 
 | DistilGPT-2 | 40 forward passes (one per new token) | 1.3 to 1.9 s | under 0.15 s |
 | T5-small | 1 encoder pass + up to 60 decoder steps × 2 beams | 1.5 to 1.8 s | about 0.2 s |
 
-**Render measurements (the evidence for the report).** TODO: after 20 or more calls per model, copy the `all_time`
-rows from `GET /benchmarks`:
+**Render measurements (the evidence for the report).** Measured on 2026-12-18 against https://trioformer-api-l0rn.onrender.com (Render Free:
+512 MB, 0.1 CPU, bfloat16, one model in memory). Input: the 88-token paragraph in `scripts/smoke_test.py`, GPT-2 asked
+for 30 new tokens. The `all_time` rows from `GET /benchmarks`:
 
-| Model | n | median `latency_ms` | p95 `latency_ms` | cold starts |
-|---|---:|---:|---:|---:|
-| `distilbert/distilbert-base-uncased` | TODO | TODO | TODO | TODO |
-| `distilbert/distilgpt2` | TODO | TODO | TODO | TODO |
-| `google-t5/t5-small` | TODO | TODO | TODO | TODO |
-| `handwritten-encoder` | TODO | TODO | TODO | TODO |
+| Model | n | median `latency_ms` | p95 `latency_ms` | mean `latency_ms` | cold starts |
+|---|---:|---:|---:|---:|---:|
+| `distilbert/distilbert-base-uncased` | 22 | 3,305 | 3,528 | 3,327 | 15 |
+| `distilbert/distilgpt2` | 23 | 10,902 | 43,694 | 32,631 | 16 |
+| `google-t5/t5-small` | 23 | 16,347 | 16,883 | 16,352 | 16 |
+| `handwritten-encoder` | 13 | 1 | 24 | 6 | 0 |
+
+Warm versus cold (same calls, split by whether the model was already in memory; `latency_ms` excludes loading):
+
+| Model | warm `latency_ms` (median of 7, range) | load on a cold start (`load_ms`, median of 9) | what a user waits on a cold call (median of 9) |
+|---|---:|---:|---:|
+| DistilBERT | 3,269 (3,179 to 3,534) | 3.0 s | 7.8 s |
+| DistilGPT-2 | 10,582 (10,380 to 10,788) | 2.8 s | 15.1 s |
+| T5-small | 16,278 (15,861 to 16,765) | 3.1 s | 21.2 s |
+
+What the numbers say: inference itself is steady (warm calls vary by under 10%), so the model's **architecture sets
+the cost**: one encoder pass (BERT) is about 3 s, 30 decoder steps (GPT-2) about 11 s, and an encoder pass plus up to
+60 decoder steps with 2 beams (T5) about 16 s. With one model in memory, switching models adds about 3 s of loading,
+plus the network. DistilGPT-2's mean and p95 are pulled up by two slow calls (45 s, and one of several minutes whose
+HTTP response never arrived although the call was logged); the median is the fair figure. I did not confirm the cause;
+the 0.1-CPU free instance being throttled is the likely one. `GET /healthz` reported `memory_mb` between 242 (idle) and
+553 MB with one model loaded, and the service was never restarted for memory during these calls.
+
+**Memory check before deploying (simulated Render Free on GitHub Actions, not a Render measurement).** 5 rounds of
+BERT → GPT-2 → T5 in a container capped at 512 MB and 0.1 CPU: 15 calls, 0 failed, container peak (cgroup
+`memory.peak`) 509 MB, not killed for running out of memory. Highest process memory reported was 706.7 MB, which
+includes memory-mapped model files the kernel can drop.
 
 Expect Render to be several times slower than the build machine: the free instance has a fraction of one CPU.
 
@@ -383,7 +405,7 @@ would have to be paid before this tool was used for anything that affects people
 
 ### 4. Deployment
 
-* Render (FastAPI): **TODO URL** · Supabase project reference: **TODO** · Videos: **TODO**
+* Render (FastAPI): **https://trioformer-api-l0rn.onrender.com** · Supabase project reference: **`hlbddtxvhwfmnddymeus`** · Videos: **TODO**
 * Deployed from `render.yaml`; database created with `db/migrations/001_trioformer.sql`; verified with
   `scripts/smoke_test.py` against the Render URL (see `docs/WALKTHROUGH.md`).
 
@@ -402,12 +424,12 @@ Checked only where it is done and verified. Unchecked items need your accounts o
 - [x] All seven endpoints, logging to the database before responding (tested on Postgres 16)
 - [x] Migration with `inputs`, `inferences`, `benchmarks` materialized view, row level security
 - [x] API contract documented for Product 5B (`docs/API.md`)
-- [ ] Repository forked from the course template and pushed; CI green
-- [ ] Migration applied to Supabase; project reference in the Links table
-- [ ] Deployed on Render; `/healthz` shows `"database":"ok"`; memory check passed
-- [ ] Render latency table and report numbers filled from `/benchmarks`
+- [x] Repository pushed; CI green
+- [x] Migration applied to Supabase; project reference in the Links table
+- [x] Deployed on Render; `/healthz` shows `"database":"ok"`; memory check passed
+- [x] Render latency table filled from `/benchmarks` (report numbers still to be written in my own words)
 - [ ] Report rewritten in my own words
-- [ ] `MODEL_CARD.md` example outputs filled from the live service
+- [x] `MODEL_CARD.md` example outputs filled from the live service
 - [ ] Individual contribution evidence and AI-use note completed
 - [ ] Video recorded and linked
 
