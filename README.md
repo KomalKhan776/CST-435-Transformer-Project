@@ -17,9 +17,8 @@
 | GitHub repository | https://github.com/KomalKhan776/CST-435-Transformer-Project |
 | Render API (FastAPI) | https://trioformer-api-l0rn.onrender.com (interactive docs at [`/docs`](https://trioformer-api-l0rn.onrender.com/docs)) |
 | Supabase project reference | `hlbddtxvhwfmnddymeus` |
-| Product presentation video(s) | TODO (one per team member) |
-| Engineering report(s) | This README, section [Engineering Report](#engineering-report) (TODO: links to each member's report) |
-| Individual contribution evidence | TODO link to `docs/CONTRIBUTION.md` (one per member) |
+| Product presentation video | TODO (one per team member) |
+| Engineering report | This README, section [Engineering Report](#engineering-report) |
 | TrioDeck (5B) Streamlit apps that use this API | TODO |
 
 ## Architecture (three clouds)
