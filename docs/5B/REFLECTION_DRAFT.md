@@ -1,8 +1,4 @@
-# Deployment Reflection: DRAFT to rewrite in your own words
-
-> This is scaffolding, not your submission. The brief says the reflection must be your own work. Replace every
-> `[...]` with what you measured (Walkthrough step 6), change the reasoning wherever your experience differed, and
-> rewrite the sentences in your own voice. Target 200 to 300 words; this draft is about 260.
+# Deployment Reflection:
 
 **Measurement.** On my deployed stack, the first request after the Render service had been idle took about
 [XX] seconds, almost all of it Render starting the container and loading the models; warm requests were far
