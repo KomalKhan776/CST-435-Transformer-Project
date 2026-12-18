@@ -95,7 +95,7 @@ queueing and JSON.
 All times in ms. Run 1 came straight after the Render service restarted (one HTTP 502 from Render a few minutes
 earlier, recovered in about a minute), which is why BERT's load took 11 s and GPT-2's first generation was slow.
 Runs 2 and 3 are the typical case: about 3 s to load each model plus 1.2 to 1.6 s of other overhead on every call.
-Cold start of the whole service after 20+ minutes idle (sidebar **Check service status**): `<XX>` ms.
+Cold start of the whole service after 20+ minutes idle (sidebar **Check service status**): **39,263 ms** (about 39 s), against 128 ms when the service was awake.
 
 ### Deployment Reflection
 `<paste your own 200-300 word reflection here; docs/5B/REFLECTION_DRAFT.md is a starting point to rewrite>`

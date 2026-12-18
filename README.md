@@ -64,7 +64,7 @@
 ## Run it
 
 Windows: double-click **`run_local.bat`** (first run installs everything and downloads the models, about 10 minutes),
-then use the page that opens at `http://localhost:8000/docs`. Step-by-step deployment: [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
+then use the page that opens at `http://localhost:8000/docs`. Deployment problems and fixes: [`docs/5B/DEPLOYMENT_LOG.md`](docs/5B/DEPLOYMENT_LOG.md).
 
 ```bash
 pip install -r requirements-dev.txt
@@ -214,8 +214,8 @@ added about 230 to 470 MB on top of PyTorch itself. That is **close to the 512 M
 **Memory check** workflow (GitHub → Actions → "Memory check (512 MB, 0.1 CPU)" → Run workflow): it builds the service
 exactly as Render does, with the real checkpoints, runs it in a container capped at 512 MB and 0.1 CPU, switches
 models fifteen times, and reports the peak memory and whether the container was killed. That is a simulation on
-GitHub's machines, so label it as such; after deploying, also check `memory_mb` in `GET /healthz`. If Render reports "out of memory", the honest fallbacks are in
-[`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md#if-render-runs-out-of-memory). On a larger machine, set
+GitHub's machines, so label it as such; after deploying, also check `memory_mb` in `GET /healthz`. If Render reports "out of memory", the honest fallbacks are
+to upgrade the instance (Render → Settings → Instance Type) or report it as a limit. On a larger machine, set
 `MAX_LOADED_MODELS=3` and `MODEL_DTYPE=float32` (the local default), or the full-size checkpoints
 (`BERT_MODEL=bert-base-uncased`, `GPT2_MODEL=openai-community/gpt2`, `T5_MODEL=google-t5/t5-base`).
 
@@ -352,13 +352,13 @@ bidirectionally and the decoder writes the output while attending to it through 
 natural for summarization, translation and rewriting, where the output depends tightly on an input.
 
 **Compute profile.** The latency numbers logged in Supabase show the architectures' cost structure directly. BERT
-fill-mask needs one forward pass, so its median server-side latency was **[BERT median]** ms (p95 **[BERT p95]** ms
-over **[n]** calls). GPT-2 runs one forward pass per generated token, so its cost grows with output length: **[GPT-2
-median]** ms for 40 new tokens. T5 encodes the input once and then decodes token by token, here with a beam of two,
-which doubles the decoder work: **[T5 median]** ms for up to 60 tokens. In a pre-deployment test on one CPU thread
+fill-mask needs one forward pass, so its median server-side latency was **3,305** ms (p95 **3,528** ms
+over **22** calls). GPT-2 runs one forward pass per generated token, so its cost grows with output length: **10,902**
+ms for 30 new tokens. T5 encodes the input once and then decodes token by token, here with a beam of two,
+which doubles the decoder work: **16,347** ms for up to 60 tokens. In a pre-deployment test on one CPU thread
 with 480-token inputs, the same pattern appeared (BERT about 0.2 s, GPT-2 about 1.3 s, T5 about 1.6 s), so the ranking
 is a property of the architectures, not of one run. The log also separates cold starts: on Render's free tier the
-first call after a model is unloaded spent **[load_ms]** ms loading it, which is excluded from `latency_ms` but is
+first call after a model is unloaded spent about **3,000** ms loading it, which is excluded from `latency_ms` but is
 what a user feels. All three models are the distilled or small versions; the full-size models would be roughly two to
 three times slower and would not fit in 512 MB.
 
@@ -402,7 +402,7 @@ would have to be paid before this tool was used for anything that affects people
 
 * Render (FastAPI): **https://trioformer-api-l0rn.onrender.com** · Supabase project reference: **`hlbddtxvhwfmnddymeus`** · Videos: **TODO**
 * Deployed from `render.yaml`; database created with `db/migrations/001_trioformer.sql`; verified with
-  `scripts/smoke_test.py` against the Render URL (see `docs/WALKTHROUGH.md`).
+  `scripts/smoke_test.py` against the Render URL (see [`docs/5B/DEPLOYMENT_LOG.md`](docs/5B/DEPLOYMENT_LOG.md)).
 
 ## Checklist
 
