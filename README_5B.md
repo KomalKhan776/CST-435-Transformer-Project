@@ -1,7 +1,4 @@
-# TrioDeck (Product 5B): the customer-facing tier for TrioFormer
-
-> **Start with `docs/5B/WALKTHROUGH.md`.** **How to use this file:** copy everything below the line into your fork's `README.md` (under the team's 5A
-> content), then replace every `<...>` placeholder. Delete this note.
+# TrioDeck (Product 5B):
 
 ---
 
