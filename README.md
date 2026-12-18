@@ -19,7 +19,7 @@
 | Supabase project reference | `hlbddtxvhwfmnddymeus` |
 | Product presentation video | TODO (one per team member) |
 | Engineering report | This README, section [Engineering Report](#engineering-report) |
-| TrioDeck (5B) Streamlit apps that use this API | TODO |
+| TrioDeck (5B) Streamlit apps that use this API | https://xvjdscwbmksbf2ns9hvidp.streamlit.app |
 
 ## Architecture (three clouds)
 
