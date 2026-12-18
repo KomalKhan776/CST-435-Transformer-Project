@@ -1,4 +1,4 @@
-# TrioFormer explained (study guide for your video and your instructor's questions)
+# TrioFormer explained (study guide questions)
 
 ## 1. The problem in one paragraph
 
@@ -73,7 +73,7 @@ same in training; PyTorch is a little faster for inference because it has a fuse
 * Weak spot (say it before they ask): a summary or continuation can repeat words from the input.
 * The public anon key (used by 5B) can read only the `benchmarks` averages. Row level security blocks the raw tables.
 
-## 6. Questions your instructor is likely to ask
+## 6. Questions
 
 **Q: Why DistilBERT, DistilGPT-2 and T5-small instead of the full models?**
 A: Render's free tier has 512 MB of memory. The full models need over 1.5 GB together. The small ones keep the same
